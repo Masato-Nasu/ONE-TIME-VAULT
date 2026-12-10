@@ -1,0 +1,44 @@
+name: Build and release ONE-TIME VAULT v0.1.13
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/build-v013.py'
+      - '.github/workflows/release-v013.yml'
+  push:
+    branches: [main, 'security/vault-v013-release']
+    paths:
+      - 'scripts/build-v013.py'
+      - '.github/workflows/release-v013.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: python3 scripts/validate-restore-compatibility.py
+      - run: python3 scripts/build-v013.py /tmp/vault-v013
+  publish:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: python3 scripts/build-v013.py /tmp/vault-v013
+      - name: Publish separate prerelease; never overwrite existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          if gh release view v0.1.13 >/dev/null 2>&1; then
+            echo 'Release already exists; refusing to overwrite'
+            exit 1
+          fi
+          gh release create v0.1.13 /tmp/vault-v013/ONE-TIME-VAULT-DESKTOP-v0.1.13.zip /tmp/vault-v013/ONE-TIME-VAULT-DESKTOP-v0.1.13.zip.sha256 --target "${{ github.sha }}" --title 'ONE-TIME VAULT v0.1.13 — Security maintenance' --notes-file RELEASE_NOTES-v0.1.13.md --prerelease
