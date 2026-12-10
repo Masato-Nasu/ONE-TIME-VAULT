@@ -8,15 +8,15 @@ ONE-TIME VAULT is an experimental, offline desktop application that encrypts fil
 
 [Project website](https://masato-lab.pages.dev/tools/one-time-vault) · [MASATO LAB](https://masato-lab.pages.dev/)
 
-> **Status: v0.1.12 bilingual public preview.** Linux Mint has been used for hands-on testing. Windows and macOS Python launchers exist, but these platforms are not yet verified in real-world use. This is not an audited cryptographic product.
+> **Status: v0.1.13 security maintenance preview (release availability is shown on GitHub Releases).** Linux Mint has been used for hands-on testing. Windows and macOS Python launchers exist, but these platforms are not yet verified in real-world use. This is not an audited cryptographic product.
 
-## Download v0.1.12
+## Download v0.1.13
 
 **[GitHub Releases — ONE-TIME VAULT downloads](https://github.com/Masato-Nasu/ONE-TIME-VAULT/releases)**
 
-The downloadable application package is `ONE-TIME-VAULT-DESKTOP-v0.1.12.zip` (Python desktop app, launcher scripts, installation helper and tests). **The release download becomes available after this ZIP has been uploaded to the repository.** The included GitHub Actions workflow then publishes it under Releases automatically.
+The v0.1.13 package is `ONE-TIME-VAULT-DESKTOP-v0.1.13.zip`. Download it from GitHub Releases together with its SHA-256 checksum. v0.1.12 remains available as a separate release.
 
-The ZIP file has SHA-256:
+The original v0.1.12 ZIP has SHA-256:
 `b2b6f43fe18b60693bd2b5b3c70bdf42b2fac838479c29651228ffa542d620bc`.
 
 There is no runnable web version of ONE-TIME VAULT: the project website introduces the desktop application. The app itself runs locally on your computer.
@@ -34,13 +34,17 @@ There is no runnable web version of ONE-TIME VAULT: the project website introduc
 *Actual desktop screenshots. Version 0.1.12 supports switching between Japanese and English.*
 
 
-## Japanese / English interface (v0.1.12)
+## v0.1.13 security maintenance
+
+Restoration authenticates the bytes actually used before publishing the restored file or folder. The encryption and key formats remain unchanged. Automated Linux tests include 128 MiB file and folder interoperability in both directions with v0.1.12. Physical USB, Windows and macOS testing remain unverified. This is not an independent cryptographic audit.
+
+## Japanese / English interface (introduced in v0.1.12)
 
 The application now has an **in-app 日本語 / EN language switch** at the top right. The chosen language is remembered between launches. Buttons, file/folder prompts, USB refresh messages, progress reporting, success/error dialogs, and system-tray menu items are localized.
 
 The ciphertext and key formats are unchanged from v0.1.11; existing `.otv` and `.otk` files continue to work. The Japanese desktop output folders (`暗号化` and `復号`) are deliberately preserved for compatibility, even in the English UI.
 
-**Linux Mint update:** Close the previous running instance completely, extract the v0.1.12 application package, then run `./install-desktop.sh` from the extracted `ONE-TIME-VAULT-DESKTOP` directory. No encryption keys or data need to be moved.
+**Linux Mint update:** Close the previous running instance completely, extract the v0.1.13 application package, then run `./install-desktop.sh` from the extracted `ONE-TIME-VAULT-DESKTOP` directory. No encryption keys or data need to be moved.
 
 ## The idea
 
@@ -68,7 +72,7 @@ No account, server, or cloud upload is required.
 
 **Requirements:** Python 3, Tkinter (`python3-tk`), venv (`python3-venv`), and internet access during initial tray dependency installation.
 
-After downloading the project's **v0.1.11 source package** and extracting it into a folder called `ONE-TIME-VAULT-DESKTOP` under Downloads:
+After downloading the project's **v0.1.13 source package** and extracting it into a folder called `ONE-TIME-VAULT-DESKTOP` under Downloads:
 
 ```bash
 cd "$(xdg-user-dir DOWNLOAD)/ONE-TIME-VAULT-DESKTOP"
