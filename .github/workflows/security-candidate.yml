@@ -16,3 +16,5 @@ jobs:
       - run: python3 scripts/prepare-verified-restore.py /tmp/vault-candidate
       - run: python3 -m unittest discover -s tests -v
         working-directory: /tmp/vault-candidate/ONE-TIME-VAULT-DESKTOP
+
+      - run: python3 scripts/validate-restore-compatibility.py
