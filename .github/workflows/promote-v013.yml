@@ -1,0 +1,46 @@
+name: Promote v0.1.13 to normal release
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/promote-v013.yml']
+permissions:
+  contents: read
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Verify release identity and change prerelease flag only
+        shell: bash
+        run: |
+          set -euo pipefail
+          endpoint="repos/$GH_REPO/releases/476309578"
+          gh api "$endpoint" > "$RUNNER_TEMP/release-before.json"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          p = json.loads((Path(os.environ['RUNNER_TEMP'])/'release-before.json').read_text())
+          assert p['tag_name']=='v0.1.13' and not p['draft']
+          assert p['target_commitish']=='a4498fd1b3cb140be4d391d7730d0e6b29e80188'
+          expected={859211854:'sha256:847fb170f3a4c823fdc922d1dab4a3d64b59ccbb34c68bccfd862be4821e3c82',859211838:'sha256:77ad7c7a3649c0166b480f30dafe8da9e84d611694462a62dfea12fced6fc19f'}
+          assert {a['id']:a['digest'] for a in p['assets']}==expected
+          PY
+          gh api --method PATCH "$endpoint" -F prerelease=false > "$RUNNER_TEMP/release-after.json"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])
+          before=json.loads((root/'release-before.json').read_text())
+          after=json.loads((root/'release-after.json').read_text())
+          assert after['prerelease'] is False
+          for field in ('id','tag_name','target_commitish','draft','name','body'):
+              assert after[field]==before[field]
+          def assets(p):
+              return sorted((a['id'],a['name'],a['size'],a['digest']) for a in p['assets'])
+          assert assets(before)==assets(after)
+          print('V013_NORMAL_RELEASE_VERIFIED_ASSETS_UNCHANGED')
+          PY
