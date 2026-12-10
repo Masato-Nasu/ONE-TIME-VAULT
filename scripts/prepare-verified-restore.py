@@ -67,6 +67,8 @@ def prepare(destination):
 TESTS = '''from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
+import hmac
 from crypto_core import encrypt_file, decrypt_file, VaultError
 from folder_core import encrypt_folder
 
@@ -87,20 +89,24 @@ class VerifiedRestore(unittest.TestCase):
                         src.write_bytes(b"A" * (2 * 1024 * 1024))
                         cipher, key = encrypt_file(src, root / "cipher", root / "keys")
                     changed = False
-                    def progress(phase, done, total):
-                        nonlocal changed
-                        if changed or phase not in ("復号", "復元"):
-                            return
-                        target = key if mutate_key else cipher
-                        # Change a later payload byte, away from buffered metadata.
-                        with target.open("r+b", buffering=0) as f:
-                            f.seek(-64, 2)
-                            byte = f.read(1)
-                            f.seek(-64, 2)
-                            f.write(bytes([byte[0] ^ 1]))
-                        changed = True
-                    with self.assertRaises(VaultError):
-                        decrypt_file(cipher, key, root / "out", progress=progress)
+                    comparisons = 0
+                    compare = hmac.compare_digest
+                    def after_verified(a, b):
+                        nonlocal comparisons, changed
+                        result = compare(a, b)
+                        comparisons += 1
+                        if comparisons == 2 and result:
+                            target = key if mutate_key else cipher
+                            with target.open("r+b", buffering=0) as f:
+                                f.seek(-64, 2)
+                                byte = f.read(1)
+                                f.seek(-64, 2)
+                                f.write(bytes([byte[0] ^ 1]))
+                            changed = True
+                        return result
+                    with patch.object(hmac, "compare_digest", after_verified):
+                        with self.assertRaises(VaultError):
+                            decrypt_file(cipher, key, root / "out")
                     self.assertTrue(changed)
                     self.assertEqual(list((root / "out").iterdir()), [])
 '''
